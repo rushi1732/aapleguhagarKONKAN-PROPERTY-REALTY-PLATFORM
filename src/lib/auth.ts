@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getDemoAdminCredentials, isSupabaseConfigured } from "@/lib/env";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -67,7 +68,7 @@ export function verifyDemoCredentials(email: string, password: string): boolean 
   return emailOk && passwordOk;
 }
 
-export async function getAdminSession(): Promise<AdminSession | null> {
+export const getAdminSession = cache(async (): Promise<AdminSession | null> => {
   if (isSupabaseConfigured()) {
     try {
       const supabase = await createSupabaseServerClient();
@@ -90,7 +91,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 
   const cookieStore = await cookies();
   return verifyDemoSessionToken(cookieStore.get(DEMO_COOKIE_NAME)?.value);
-}
+});
 
 export async function requireAdminSession(): Promise<AdminSession> {
   const session = await getAdminSession();

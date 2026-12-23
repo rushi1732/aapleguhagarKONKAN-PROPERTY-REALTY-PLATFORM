@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { cache } from "react";
 import { isSupabaseConfigured } from "./env";
 import { areaToSqFt, slugify } from "./format";
 import { mutateDemoDb, readDemoDb } from "./demo-db";
@@ -99,7 +100,7 @@ function sortProperties(list: Property[], sort?: PropertyFilterParams["sort"]): 
  * PUBLIC READERS
  * ============================================================================ */
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+export const getSiteSettings = cache(async (): Promise<SiteSettings> => {
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase
@@ -111,7 +112,7 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   }
   const db = await readDemoDb();
   return db.site_settings;
-}
+});
 
 export async function getSeoPage(routePath: string): Promise<SeoPageConfig | null> {
   if (isSupabaseConfigured()) {
@@ -479,6 +480,87 @@ export async function createSellerSubmission(
  * ADMIN READERS & WRITERS (Callers MUST verify admin session first!)
  * ============================================================================ */
 
+export async function adminGetOverviewData(): Promise<{
+  metrics: DashboardMetrics;
+  recentEnquiries: Array<
+    Pick<
+      Enquiry,
+      "id" | "customer_name" | "phone_number" | "property_code" | "status" | "created_at" | "enquiry_type"
+    >
+  >;
+  recentSubmissions: Array<
+    Pick<
+      SellerSubmission,
+      "id" | "owner_name" | "expected_price" | "village" | "property_category" | "status" | "reference_code" | "created_at"
+    >
+  >;
+}> {
+  if (isSupabaseConfigured()) {
+    const supabase = await createSupabaseServerClient();
+    const [propsRes, enqRes, subRes, visitsRes] = await Promise.all([
+      supabase.from("properties").select("id, is_published, status, is_featured"),
+      supabase
+        .from("enquiries")
+        .select("id, customer_name, phone_number, property_code, status, created_at, enquiry_type")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("seller_submissions")
+        .select("id, owner_name, expected_price, village, property_category, status, reference_code, created_at")
+        .order("created_at", { ascending: false }),
+      supabase.from("site_visits").select("id", { count: "exact", head: true }),
+    ]);
+
+    const props = (propsRes.data || []) as Array<{
+      id: string;
+      is_published: boolean;
+      status: string;
+      is_featured: boolean;
+    }>;
+    const enquiries = (enqRes.data || []) as Array<
+      Pick<
+        Enquiry,
+        "id" | "customer_name" | "phone_number" | "property_code" | "status" | "created_at" | "enquiry_type"
+      >
+    >;
+    const submissions = (subRes.data || []) as Array<
+      Pick<
+        SellerSubmission,
+        "id" | "owner_name" | "expected_price" | "village" | "property_category" | "status" | "reference_code" | "created_at"
+      >
+    >;
+    const visitCount = visitsRes.count ?? 0;
+
+    return {
+      metrics: {
+        totalProperties: props.length,
+        activeListings: props.filter((p) => p.is_published && p.status === "available").length,
+        soldProperties: props.filter((p) => p.status === "sold").length,
+        featuredProperties: props.filter((p) => p.is_featured).length,
+        totalEnquiries: enquiries.length,
+        pendingEnquiries: enquiries.filter((e) => e.status === "new").length,
+        totalSiteVisits: Math.max(
+          visitCount,
+          enquiries.filter((e) => e.enquiry_type === "site_visit").length
+        ),
+        pendingSellerSubmissions: submissions.filter((s) => s.status === "pending").length,
+      },
+      recentEnquiries: enquiries.slice(0, 5),
+      recentSubmissions: submissions.slice(0, 5),
+    };
+  }
+
+  const [metrics, enquiries, submissions] = await Promise.all([
+    adminGetDashboardMetrics(),
+    adminGetEnquiries(),
+    adminGetSellerSubmissions(),
+  ]);
+  return {
+    metrics,
+    recentEnquiries: enquiries.slice(0, 5),
+    recentSubmissions: submissions.slice(0, 5),
+  };
+}
+
 export async function adminGetDashboardMetrics(): Promise<DashboardMetrics> {
   const [properties, enquiries, submissions, visits] = await Promise.all([
     adminGetAllProperties(),
@@ -544,13 +626,13 @@ export async function adminGetAllProperties(): Promise<
 > {
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
-    const { data: props } = await supabase
-      .from("properties")
-      .select("*")
-      .order("created_at", { ascending: false });
-    const { data: notes } = await supabase
-      .from("property_internal_notes")
-      .select("*");
+    const [{ data: props }, { data: notes }] = await Promise.all([
+      supabase
+        .from("properties")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase.from("property_internal_notes").select("*"),
+    ]);
     const noteMap = new Map(
       (notes || []).map((n: { property_id: string; private_document_notes: string; owner_contact_private: string }) => [
         n.property_id,

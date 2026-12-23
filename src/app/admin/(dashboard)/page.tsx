@@ -9,21 +9,17 @@ import {
   Layers,
   Upload,
 } from "lucide-react";
-import {
-  adminGetDashboardMetrics,
-  adminGetEnquiries,
-  adminGetSellerSubmissions,
-} from "@/lib/repository";
+import { adminGetOverviewData } from "@/lib/repository";
 import { formatDateShort } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminOverviewPage() {
-  const [metrics, enquiries, submissions] = await Promise.all([
-    adminGetDashboardMetrics(),
-    adminGetEnquiries(),
-    adminGetSellerSubmissions(),
-  ]);
+  const {
+    metrics,
+    recentEnquiries: enquiries,
+    recentSubmissions: submissions,
+  } = await adminGetOverviewData();
 
   const cards = [
     { label: "Total Properties", value: metrics.totalProperties, icon: Layers, tone: "text-slate-900" },
