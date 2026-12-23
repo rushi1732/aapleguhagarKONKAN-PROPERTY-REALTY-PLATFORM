@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+/build/
+next-env.d.ts
+
+# Local env files
+.env
+.env.local
+.env*.local
+!.env.example
+
+# Demo local persistence & runtime uploads
+/data/demo-db.json
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Logs & misc
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+*.tsbuildinfo
+*.pem

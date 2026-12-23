@@ -1,0 +1,8 @@
+# Current State
+- Phase: Advanced Google SEO & Organic Ranking System Implemented
+- Live Server: `http://localhost:3050` (production build connected to Supabase; port `3000` belongs to `QRforDINE`)
+- Supabase Project: `aaple-guhagar` (`utdnvsceyvcouzflbweg` · `ap-south-1` Mumbai · `https://utdnvsceyvcouzflbweg.supabase.co`)
+- Database: Migrations `0001_initial_schema.sql`, `0002_index_and_policy_polish.sql`, and non-destructive `0003_advanced_seo_system.sql` applied cleanly. 13 tables with RLS enabled (`0` table/RLS security lints; only external `auth_leaked_password_protection` Auth setting warning).
+- SEO Inventory: 7 active SEO landing pages (excluded `/na-plots-in-guhagar` and NA Plots article because user removed NA Plots & Residential Plots), 8 `/locations/[slug]` pages + `/locations`, `/blog` + 5 original factual Konkan guides, canonical `/property/[slug]` (handling `slug-AG001`, preserving sold URLs), dynamic `sitemap.xml` & `robots.txt`, JSON-LD (`Organization`, `WebSite`, `RealEstateAgent`/`LocalBusiness`, `Place`, `Article`, `FAQPage`, `BreadcrumbList`, `RealEstateListing`/`Offer`), GA4 event wiring, and Admin SEO controls in Properties, Catalog, and Settings.
+- Live DB note: `properties` table currently has `0` rows (sample entries cleared earlier); ready for verified owner listings via `/admin`.
+- Pending manual steps: Google Search Console DNS TXT verification & sitemap submit, GA4 Measurement ID setup, Google Business Profile verification, enabling Supabase Auth leaked-password protection, compressing/CDN-hosting the 57.5 MB hero drone MP4 before public deploy, and adding real verified listings & photos.
