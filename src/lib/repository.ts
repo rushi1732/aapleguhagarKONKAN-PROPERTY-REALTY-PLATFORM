@@ -269,48 +269,82 @@ export async function getFeaturedProperties(limit = 4): Promise<Property[]> {
   return (featured.length > 0 ? featured : all).slice(0, limit);
 }
 
-export async function getPropertyBySlug(slugOrCode: string): Promise<Property | null> {
-  const trimmed = slugOrCode.trim();
-  const codeMatch = trimmed.match(/(AG)-?(\d{2,6})$/i);
-  const extractedCode = codeMatch
-    ? `${codeMatch[1].toUpperCase()}-${codeMatch[2].padStart(3, "0")}`
-    : null;
-  const baseSlug = codeMatch
-    ? trimmed.replace(/-(?:AG)-?\d{2,6}$/i, "").replace(/^-|-$/g, "")
-    : trimmed;
+export const getPropertyBySlug = cache(async (slugOrCode: string): Promise<Property | null> => {
+  const trimmed = decodeURIComponent(slugOrCode).trim();
+  const slugCandidates = new Set<string>();
+  const codeCandidates = new Set<string>();
+
+  if (trimmed) {
+    slugCandidates.add(trimmed);
+    slugCandidates.add(trimmed.toLowerCase());
+    codeCandidates.add(trimmed);
+    codeCandidates.add(trimmed.toUpperCase());
+  }
+
+  // Pattern 1: trailing AG-001 or AG001
+  const agMatch = trimmed.match(/-(AG)-?(\d{1,6})$/i) || trimmed.match(/^(AG)-?(\d{1,6})$/i);
+  if (agMatch) {
+    codeCandidates.add(`${agMatch[1].toUpperCase()}-${agMatch[2].padStart(3, "0")}`);
+    codeCandidates.add(`${agMatch[1].toUpperCase()}${agMatch[2]}`);
+    const stripped = trimmed.replace(/-(?:AG)-?\d{1,6}$/i, "").replace(/^-|-$/g, "");
+    if (stripped) slugCandidates.add(stripped.toLowerCase());
+  }
+
+  // Pattern 2: any custom trailing Property ID (e.g. "rushikesh-tawade-13511" -> code "13511", slug "rushikesh-tawade")
+  const lastHyphen = trimmed.lastIndexOf("-");
+  if (lastHyphen > 0 && lastHyphen < trimmed.length - 1) {
+    const prefix = trimmed.slice(0, lastHyphen).replace(/^-|-$/g, "");
+    const suffix = trimmed.slice(lastHyphen + 1);
+    if (prefix) slugCandidates.add(prefix.toLowerCase());
+    if (suffix) {
+      codeCandidates.add(suffix);
+      codeCandidates.add(suffix.toUpperCase());
+    }
+  }
+
+  const safePattern = /^[a-zA-Z0-9-]+$/;
+  const safeSlugs = Array.from(slugCandidates).filter((s) => safePattern.test(s));
+  const safeCodes = Array.from(codeCandidates).filter((c) => safePattern.test(c));
 
   if (isSupabaseConfigured()) {
     const supabase = await createSupabaseServerClient();
-    if (extractedCode) {
-      const { data: byCode } = await supabase
-        .from("properties")
-        .select("*")
-        .eq("is_published", true)
-        .ilike("property_code", extractedCode)
-        .maybeSingle();
-      if (byCode) return byCode as Property;
-    }
+    const orParts: string[] = [];
+    if (safeSlugs.length > 0) orParts.push(`slug.in.(${safeSlugs.join(",")})`);
+    if (safeCodes.length > 0) orParts.push(`property_code.in.(${safeCodes.join(",")})`);
+    if (orParts.length === 0) return null;
+
     const { data } = await supabase
       .from("properties")
       .select("*")
       .eq("is_published", true)
-      .eq("slug", baseSlug || trimmed)
-      .maybeSingle();
-    return (data as Property) || null;
+      .or(orParts.join(","));
+
+    const rows = (data as Property[]) || [];
+    if (rows.length === 0) return null;
+
+    const needleLower = trimmed.toLowerCase();
+    return (
+      rows.find((p) => p.slug.toLowerCase() === needleLower) ||
+      rows.find((p) => p.property_code.toLowerCase() === needleLower) ||
+      rows.find((p) => safeCodes.some((c) => c.toLowerCase() === p.property_code.toLowerCase())) ||
+      rows.find((p) => safeSlugs.includes(p.slug.toLowerCase())) ||
+      rows[0]
+    );
   }
+
   const db = await readDemoDb();
   const needle = trimmed.toLowerCase();
   return (
     db.properties.find(
       (p) =>
         p.is_published &&
-        (p.slug === trimmed ||
-          p.slug === baseSlug ||
+        (p.slug.toLowerCase() === needle ||
           p.property_code.toLowerCase() === needle ||
-          (extractedCode && p.property_code.toUpperCase() === extractedCode))
+          safeSlugs.includes(p.slug.toLowerCase()) ||
+          safeCodes.some((c) => c.toLowerCase() === p.property_code.toLowerCase()))
     ) || null
   );
-}
+});
 
 export async function getPublicPropertiesPaginated(
   filters: PropertyFilterParams = {},
