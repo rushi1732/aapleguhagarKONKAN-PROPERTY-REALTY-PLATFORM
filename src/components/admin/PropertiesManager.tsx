@@ -58,7 +58,7 @@ const emptyDraft = (defaultCategory: string) => ({
   status: "available" as PropertyStatus,
   is_published: false,
   is_featured: false,
-  is_demo: true,
+  is_demo: false,
   road_access: true,
   road_access_note: "",
   water_availability: true,

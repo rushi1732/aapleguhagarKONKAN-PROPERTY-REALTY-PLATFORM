@@ -65,11 +65,6 @@ export default async function AboutPage() {
               consultancy serving families, orchard stewards, and long-horizon land
               buyers drawn to Guhagar and the Ratnagiri coastline.
             </p>
-            <p className="mt-4 text-xs text-gold/90">
-              Note: Business history, founder credentials, and client stories are kept
-              intentionally free of fabricated claims until verified company details
-              are published via the Admin Dashboard.
-            </p>
           </div>
           <div className="relative aspect-[4/3] w-full overflow-hidden lg:col-span-6">
             <Image

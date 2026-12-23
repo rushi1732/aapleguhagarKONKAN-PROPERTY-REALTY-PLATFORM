@@ -8,7 +8,6 @@ import {
   Droplets,
   ExternalLink,
   FileText,
-  Info,
   MapPin,
   Route,
   Waves,
@@ -179,11 +178,6 @@ export async function PropertyDetailView({ slugParam }: { slugParam: string }) {
               <span className="border border-rule bg-ivory px-3 py-1 text-forest">
                 {categoryName}
               </span>
-              {property.is_demo && (
-                <span className="border border-gold bg-gold/15 px-3 py-1 font-semibold text-forest">
-                  Sample / Demo
-                </span>
-              )}
               {property.status === "sold" && (
                 <span className="bg-danger px-3 py-1 font-semibold text-ivory">
                   Sold
@@ -234,18 +228,6 @@ export async function PropertyDetailView({ slugParam }: { slugParam: string }) {
               <div className="border border-danger/40 bg-danger/5 p-4 text-xs leading-relaxed text-forest">
                 <strong>Listing Sold:</strong> This property ({property.property_code}) is no longer
                 available. Explore related properties below or contact our desk for comparable Konkan options.
-              </div>
-            )}
-
-            {property.is_demo && (
-              <div className="flex items-start gap-3 border border-gold/70 bg-parchment/70 p-4 text-xs leading-relaxed text-forest">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold-dark" aria-hidden="true" />
-                <p>
-                  <strong>Sample Listing Notice:</strong> All figures, photographs,
-                  and document placeholders for <strong>{property.property_code}</strong>{" "}
-                  are clearly labeled demonstration content. Replace with verified
-                  property details inside the Admin Dashboard before publication.
-                </p>
               </div>
             )}
 
