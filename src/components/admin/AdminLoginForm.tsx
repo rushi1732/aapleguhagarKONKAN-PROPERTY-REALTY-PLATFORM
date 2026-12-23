@@ -75,13 +75,13 @@ export function AdminLoginForm({ demoMode }: { demoMode: boolean }) {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4f5f3] px-4 py-12">
       <div className="w-full max-w-md border border-slate-200 bg-white p-8 shadow-sm">
         <div className="flex items-center gap-3 border-b border-slate-100 pb-6">
-          <div className="flex h-11 w-11 items-center justify-center bg-forest text-ivory">
-            <BrandMark className="h-7 w-7" />
+          <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-sm bg-forest px-2">
+            <BrandMark className="h-7 w-auto" />
           </div>
           <div>
             <h1 className="text-lg font-semibold text-slate-900">Aaple Guhagar</h1>
             <p className="text-xs text-slate-500">
-              {mode === "login" ? "Supabase Protected Admin Console" : "Reset Admin Password"}
+              {mode === "login" ? "Admin Console" : "Reset Admin Password"}
             </p>
           </div>
         </div>
@@ -208,17 +208,6 @@ export function AdminLoginForm({ demoMode }: { demoMode: boolean }) {
               Back to sign in
             </button>
           </form>
-        )}
-
-        {!demoMode && (
-          <div className="mt-6 rounded-md border border-slate-200 bg-slate-50 p-3.5 text-[11px] leading-relaxed text-slate-600">
-            <p className="font-semibold text-slate-800">First-Time Admin Setup</p>
-            <p className="mt-1">
-              Create your admin account in Supabase Dashboard → Authentication → Users,
-              then run <code>supabase/bootstrap_admin.sql</code> in the SQL Editor to
-              assign <code>app_metadata.role = &apos;admin&apos;</code> securely.
-            </p>
-          </div>
         )}
 
         <div className="mt-6 text-center">

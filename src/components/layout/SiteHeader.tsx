@@ -56,7 +56,7 @@ export function SiteHeader({ brandName, transparentOverHero = false }: SiteHeade
             className="group flex shrink-0 items-center gap-3 text-ivory focus-visible:outline-gold"
             aria-label={`${brandName} Home`}
           >
-            <BrandMark className="h-8 w-8 shrink-0 text-ivory transition-transform duration-300 group-hover:scale-105" />
+            <BrandMark className="h-9 w-auto shrink-0 transition-transform duration-300 group-hover:scale-105 sm:h-10" />
             <div className="flex flex-col leading-none">
               <span className="font-display text-base tracking-[0.18em] uppercase sm:text-[17px]">
                 {brandName}

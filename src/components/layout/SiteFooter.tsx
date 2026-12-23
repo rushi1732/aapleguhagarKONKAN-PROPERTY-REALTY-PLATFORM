@@ -24,7 +24,7 @@ export function SiteFooter({ settings }: SiteFooterProps) {
         <div className="grid grid-cols-1 gap-12 border-b border-ivory/15 pb-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Link href="/" className="inline-flex items-center gap-3 text-ivory">
-              <BrandMark className="h-10 w-10 text-ivory" />
+              <BrandMark className="h-11 w-auto shrink-0" />
               <div className="leading-none">
                 <p className="font-display text-xl tracking-[0.16em] uppercase">
                   {settings.brand_name}

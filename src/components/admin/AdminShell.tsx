@@ -51,7 +51,7 @@ export function AdminShell({
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-forest text-ivory lg:flex">
         <div className="flex h-16 items-center gap-3 border-b border-ivory/10 px-5">
-          <BrandMark className="h-7 w-7 text-ivory" />
+          <BrandMark className="h-7 w-auto shrink-0" />
           <div className="leading-none">
             <p className="text-xs font-semibold tracking-[0.16em] uppercase">
               Aaple Guhagar
