@@ -71,7 +71,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "en_IN",
-      url: SITE_URL,
+      url: `${SITE_URL}/`,
       siteName: settings?.brand_name || "Aaple Guhagar",
       title: defaultTitle,
       description: defaultDescription,
@@ -91,7 +91,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [ogImage],
     },
     alternates: {
-      canonical: SITE_URL,
+      canonical: `${SITE_URL}/`,
     },
     verification: googleVerification ? { google: googleVerification } : undefined,
   };

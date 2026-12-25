@@ -1,4 +1,4 @@
-import { SITE_URL } from "./env";
+import { SITE_URL, toCanonicalUrl } from "./env";
 import type { Property, SiteSettings } from "./types";
 
 export interface BreadcrumbItem {
@@ -120,7 +120,7 @@ export function faqSchema(faqs: FaqItem[]) {
 
 export function propertyListingSchema(property: Property, categoryName: string) {
   const canonicalPath = buildCanonicalPropertyPath(property);
-  const canonical = property.canonical_url || `${SITE_URL}${canonicalPath}`;
+  const canonical = toCanonicalUrl(property.canonical_url, canonicalPath);
   const isResidence =
     property.category_slug === "bungalows-villas" || property.category_slug === "houses";
   const gallery =

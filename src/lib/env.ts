@@ -5,6 +5,14 @@ function normalizeSiteUrl(raw?: string): string {
   const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
     const parsed = new URL(candidate);
+    // Keep one consistent non-www HTTPS canonical origin for aapleguhagar.store
+    if (parsed.hostname.toLowerCase() === "www.aapleguhagar.store") {
+      parsed.hostname = "aapleguhagar.store";
+      parsed.protocol = "https:";
+    }
+    if (parsed.hostname.toLowerCase() === "aapleguhagar.store") {
+      parsed.protocol = "https:";
+    }
     return parsed.origin + parsed.pathname.replace(/\/$/, "");
   } catch {
     return fallback;
@@ -12,6 +20,40 @@ function normalizeSiteUrl(raw?: string): string {
 }
 
 export const SITE_URL = normalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+/**
+ * Normalizes any relative path or admin-provided canonical URL onto the single
+ * canonical origin (SITE_URL), guaranteeing no www/non-www or http/https drift.
+ * Homepage resolves to `${SITE_URL}/` (trailing slash).
+ */
+export function toCanonicalUrl(
+  rawUrlOrPath: string | null | undefined,
+  fallbackPath = "/"
+): string {
+  const siteOrigin = new URL(SITE_URL);
+  const normalizePath = (p: string) => {
+    const clean = p.startsWith("/") ? p : `/${p}`;
+    if (clean === "/") return `${SITE_URL}/`;
+    return `${SITE_URL}${clean.replace(/\/+$/, "")}`;
+  };
+
+  const trimmed = (rawUrlOrPath || "").trim();
+  if (!trimmed) return normalizePath(fallbackPath);
+  if (trimmed.startsWith("/")) {
+    return normalizePath(trimmed.split(/[?#]/)[0]);
+  }
+  try {
+    const parsed = new URL(trimmed);
+    const bareHost = parsed.hostname.toLowerCase().replace(/^www\./, "");
+    const siteBareHost = siteOrigin.hostname.toLowerCase().replace(/^www\./, "");
+    if (bareHost !== siteBareHost) {
+      return normalizePath(fallbackPath);
+    }
+    return normalizePath(parsed.pathname);
+  } catch {
+    return normalizePath(fallbackPath);
+  }
+}
 
 export function isSupabaseConfigured(): boolean {
   const url = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim();

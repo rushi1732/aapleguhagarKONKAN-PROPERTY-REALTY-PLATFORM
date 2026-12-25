@@ -30,10 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: titleObj,
     description: seo?.meta_description || settings.default_seo_description,
-    alternates: { canonical: SITE_URL },
+    alternates: { canonical: `${SITE_URL}/` },
     openGraph: {
       title: rawTitle,
       description: seo?.meta_description || settings.default_seo_description,
+      url: `${SITE_URL}/`,
       images: [seo?.og_image_url || settings.hero_image_url],
     },
   };

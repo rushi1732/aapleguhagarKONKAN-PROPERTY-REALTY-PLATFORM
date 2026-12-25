@@ -36,7 +36,7 @@ import { WhatsappButton } from "@/components/ui/WhatsappButton";
 import { EditorialPropertyRow } from "@/components/properties/EditorialPropertyRow";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { PropertyViewTracker } from "@/components/analytics/PropertyViewTracker";
-import { SITE_URL } from "@/lib/env";
+import { toCanonicalUrl } from "@/lib/env";
 
 export async function generatePropertyMetadata(slugParam: string): Promise<Metadata> {
   const [property, categories] = await Promise.all([
@@ -50,7 +50,7 @@ export async function generatePropertyMetadata(slugParam: string): Promise<Metad
     categories.find((c) => c.slug === property.category_slug)?.name ||
     property.category_slug;
   const canonicalPath = buildCanonicalPropertyPath(property);
-  const canonical = property.canonical_url || `${SITE_URL}${canonicalPath}`;
+  const canonical = toCanonicalUrl(property.canonical_url, canonicalPath);
   const title =
     property.seo_title ||
     `${property.title} | ${categoryName} in ${property.village}, ${property.taluka} (${property.property_code})`;
